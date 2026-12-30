@@ -4,9 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<meta name="description" content="Cardápio digital com pedidos organizados no painel e no WhatsApp da sua loja por R$ 79,90/mês, para qualquer tipo de loja. Sem comissão sobre vendas, com Pix online e taxa de entrega por bairro." />
+<meta name="description" content="LinkeAqui: cardápio digital com pedidos organizados no painel e no WhatsApp da sua loja por R$ 79,90/mês, para qualquer tipo de loja. Sem comissão sobre vendas, com Pix online e taxa de entrega por bairro." />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:site_name" content="LinkeAqui" />
+<meta property="og:title" content="LinkeAqui — Cardápio online e pedidos sem comissão" />
+<meta property="og:description" content="Sua loja com endereço próprio, cardápio digital, Pix online e pedidos organizados no painel e no WhatsApp por R$ 79,90/mês. Sem comissão sobre vendas." />
 <link rel="icon" href="data:," />
-<title>projetostv — Cardápios online para delivery</title>
+<title>LinkeAqui — Cardápio online e pedidos sem comissão</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -38,7 +43,12 @@ p{margin:0}
 .marca{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none}
 .marca-icone{width:42px;height:42px;border-radius:13px;background:linear-gradient(140deg,var(--roxo-600),var(--roxo-900));display:grid;place-items:center;box-shadow:0 10px 22px -10px rgba(59,20,112,.7)}
 .marca-nome{font-family:var(--fonte-titulo);font-weight:800;font-size:1.28rem;color:var(--roxo-900);line-height:1}
-.marca-sub{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--lima-esc)}
+.marca-nome .marca-aqui{color:var(--lima-esc)}
+.rodape .marca-nome .marca-aqui{color:var(--lima)}
+.dominio{font-weight:800;overflow-wrap:anywhere}
+.hero-sub .dominio{color:var(--lima)}
+.passo .dominio,.faq-resposta .dominio{color:var(--roxo-800)}
+.marca-sub{font-size:.78rem;font-weight:700;letter-spacing:.02em;color:var(--lima-esc)}
 .nav{display:flex;gap:22px;margin-left:8px}
 .nav a{text-decoration:none;font-weight:600;font-size:.93rem;color:var(--tinta-2);padding:10px 2px;white-space:nowrap}
 .nav a:hover{color:var(--roxo-800)}
@@ -329,13 +339,13 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
 
 <header class="topo">
   <div class="wrap topo-in">
-    <a class="marca" href="#inicio" aria-label="projetostv — Cardápios online, voltar ao início">
+    <a class="marca" href="#inicio" aria-label="LinkeAqui — Cardápios online, voltar ao início">
       <span class="marca-icone" aria-hidden="true">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#b8e62e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4z" fill="rgba(184,230,46,.18)"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#b8e62e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11.5 5.43"/><path d="M14 10a5 5 0 00-7.07 0L4.1 12.83a5 5 0 007.07 7.07l1.33-1.33"/></svg>
       </span>
       <span>
-        <span class="marca-nome">projetostv</span><br />
-        <span class="marca-sub">Cardápios online</span>
+        <span class="marca-nome">linke<span class="marca-aqui">aqui</span></span><br />
+        <span class="marca-sub">linkeaqui.com.br</span>
       </span>
     </a>
     <nav class="nav" aria-label="Navegação principal">
@@ -360,9 +370,9 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
   <section class="hero">
     <div class="wrap hero-in">
       <div>
-        <span class="selo"><i aria-hidden="true"></i> Cardápio digital + painel de pedidos</span>
+        <span class="selo"><i aria-hidden="true"></i> LinkeAqui · Cardápio digital + painel de pedidos</span>
         <h1>Seu cardápio online, seus pedidos organizados. <span class="destaque">Sem comissão.</span></h1>
-        <p class="hero-sub">O cliente monta o pedido pelo link da sua loja, paga no Pix ou na entrega, e o pedido chega arrumadinho no seu painel e no WhatsApp da loja. Você só prepara e entrega.</p>
+        <p class="hero-sub">Sua loja ganha um endereço fácil de compartilhar — tipo <span class="dominio">nomedaloja.linkeaqui.com.br</span>. O cliente monta o pedido por esse link, paga no Pix ou na entrega, e o pedido chega arrumadinho no seu painel e no WhatsApp da loja.</p>
         <div class="hero-ctas">
           <a class="btn btn-lima" href="https://projetostv.github.io/pizzaria-o-carioca/" target="_blank" rel="noopener">
             Ver demonstração ao vivo
@@ -452,7 +462,7 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
         <article class="passo">
           <p class="passo-num" aria-hidden="true">1</p>
           <h3>Você compartilha o link</h3>
-          <p>Coloque o endereço da sua loja na bio do Instagram, no status e nas conversas. O cliente abre direto no celular, sem baixar aplicativo.</p>
+          <p>Coloque o endereço da sua loja na bio do Instagram, no status e nas conversas. Ele leva o nome da loja, tipo <span class="dominio">carioca.linkeaqui.com.br</span>, e abre direto no celular, sem baixar aplicativo.</p>
         </article>
         <article class="passo">
           <p class="passo-num" aria-hidden="true">2</p>
@@ -715,7 +725,7 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
         <p class="preco-unico">Para qualquer site, qualquer tipo de loja.</p>
         <p>Tudo incluído na mensalidade:</p>
         <ul>
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Site de pedidos com a cara da sua loja</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Site de pedidos com a cara da sua loja e endereço <span class="dominio">nomedaloja.linkeaqui.com.br</span></li>
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Cardápio completo com fotos e categorias</li>
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Painel do dono para editar e acompanhar pedidos</li>
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Pix online, taxa por bairro e pedido no WhatsApp</li>
@@ -749,7 +759,7 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
           <button class="faq-pergunta" type="button" aria-expanded="false">O cliente precisa baixar algum aplicativo?
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
-          <div class="faq-resposta"><p>Não. O cardápio abre direto no navegador do celular pelo link da sua loja. É só compartilhar o endereço na bio, no status ou na conversa.</p></div>
+          <div class="faq-resposta"><p>Não. O cardápio abre direto no navegador do celular pelo endereço da sua loja (ex.: <span class="dominio">nomedaloja.linkeaqui.com.br</span>). É só compartilhar o link na bio, no status ou na conversa.</p></div>
         </div>
         <div class="faq-item">
           <button class="faq-pergunta" type="button" aria-expanded="false">Como eu recebo os pedidos?
@@ -802,13 +812,13 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
 <footer class="rodape">
   <div class="wrap">
     <div class="rodape-in">
-      <a class="marca" href="#inicio" aria-label="projetostv — Cardápios online, voltar ao início">
+      <a class="marca" href="#inicio" aria-label="LinkeAqui — Cardápios online, voltar ao início">
         <span class="marca-icone" aria-hidden="true">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#b8e62e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4z" fill="rgba(184,230,46,.18)"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#b8e62e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11.5 5.43"/><path d="M14 10a5 5 0 00-7.07 0L4.1 12.83a5 5 0 007.07 7.07l1.33-1.33"/></svg>
         </span>
         <span>
-          <span class="marca-nome">projetostv</span><br />
-          <span class="marca-sub">Cardápios online</span>
+          <span class="marca-nome">linke<span class="marca-aqui">aqui</span></span><br />
+          <span class="marca-sub">linkeaqui.com.br</span>
         </span>
       </a>
       <nav aria-label="Links do rodapé">
@@ -821,8 +831,8 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
       </nav>
     </div>
     <div class="rodape-base">
-      <span>© 2026 projetostv — Cardápios online. Todos os direitos reservados.</span>
-      <span>Site de pedidos sem comissão para a sua loja.</span>
+      <span>© 2026 LinkeAqui — linkeaqui.com.br. Todos os direitos reservados.</span>
+      <span>Feito por <strong>projetostv</strong> · Site de pedidos sem comissão para a sua loja.</span>
     </div>
   </div>
 </footer>
@@ -839,11 +849,11 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
     </button>
     <div class="login-marca" aria-hidden="true">
       <span class="marca-icone">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#b8e62e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l3 3v15H4z" fill="rgba(184,230,46,.18)"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#b8e62e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11.5 5.43"/><path d="M14 10a5 5 0 00-7.07 0L4.1 12.83a5 5 0 007.07 7.07l1.33-1.33"/></svg>
       </span>
       <span>
-        <span class="marca-nome">projetostv</span><br />
-        <span class="marca-sub">Cardápios online</span>
+        <span class="marca-nome">linke<span class="marca-aqui">aqui</span></span><br />
+        <span class="marca-sub">linkeaqui.com.br</span>
       </span>
     </div>
     <h2 id="login-titulo">Entrar no painel</h2>
