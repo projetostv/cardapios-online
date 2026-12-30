@@ -1685,10 +1685,71 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
     return { tipo: "erro", texto: "Não foi possível entrar agora. Tente novamente em instantes." };
   }
 
+
+  /* Login único landing <-> gestão: sessão em cookie do domínio
+     .linkeaqui.com.br (localStorage é separado por subdomínio, por
+     isso logava de novo e às vezes caía em tela branca). Mesmo
+     storageKey e mesmo formato da gestão — logou aqui, já entra
+     logado no gestao.linkeaqui.com.br, e vice-versa. */
+  var CHAVE_SESSAO = "linkeaqui-auth";
+  function dominioCookie() {
+    return /(^|\.)linkeaqui\.com\.br$/.test(window.location.hostname)
+      ? "; domain=.linkeaqui.com.br" : "";
+  }
+  function lerCookie(nome) {
+    var partes = ("; " + document.cookie).split("; " + nome + "=");
+    return partes.length === 2 ? decodeURIComponent(partes.pop().split(";").shift()) : null;
+  }
+  function gravarCookie(nome, valor) {
+    document.cookie = nome + "=" + encodeURIComponent(valor) +
+      "; path=/; max-age=" + (60 * 60 * 24 * 30) + "; SameSite=Lax; Secure" + dominioCookie();
+  }
+  function apagarCookie(nome) {
+    document.cookie = nome + "=; path=/; max-age=0; SameSite=Lax; Secure" + dominioCookie();
+  }
+  var armazenamentoSessao = {
+    getItem: function (chave) {
+      try {
+        var total = parseInt(lerCookie(chave + ".n") || "0", 10);
+        if (total > 0) {
+          var valor = "";
+          for (var i = 0; i < total; i++) valor += lerCookie(chave + "." + i) || "";
+          if (valor) return valor;
+        }
+        return localStorage.getItem(chave) ||
+          localStorage.getItem("sb-" + (SUPABASE_URL.match(/\/\/([^.]+)\./) || [])[1] + "-auth-token");
+      } catch (e) { return null; }
+    },
+    setItem: function (chave, valor) {
+      try {
+        var pedaco = 3000;
+        var total = Math.ceil(valor.length / pedaco);
+        var antigo = parseInt(lerCookie(chave + ".n") || "0", 10);
+        for (var i = 0; i < total; i++)
+          gravarCookie(chave + "." + i, valor.slice(i * pedaco, (i + 1) * pedaco));
+        for (var j = total; j < antigo; j++) apagarCookie(chave + "." + j);
+        gravarCookie(chave + ".n", String(total));
+        localStorage.setItem(chave, valor);
+      } catch (e) {}
+    },
+    removeItem: function (chave) {
+      try {
+        var total = parseInt(lerCookie(chave + ".n") || "0", 10);
+        for (var i = 0; i < total; i++) apagarCookie(chave + "." + i);
+        apagarCookie(chave + ".n");
+        localStorage.removeItem(chave);
+      } catch (e) {}
+    }
+  };
+
   function obterCliente() {
     if (cliente) return cliente;
     if (!window.supabase || !window.supabase.createClient) return null;
-    cliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    cliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { storage: armazenamentoSessao, storageKey: CHAVE_SESSAO,
+              persistSession: true, autoRefreshToken: true,
+              detectSessionInUrl: true }
+    });
     return cliente;
   }
 
