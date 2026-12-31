@@ -469,9 +469,9 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
       <a href="#contato">Contato</a>
     </nav>
     <div class="topo-acoes">
-      <button class="btn btn-entrar" type="button" data-abrir-login>
+      <button class="btn btn-entrar" type="button" id="btn-topo-entrar" data-abrir-login>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
-        Entrar
+        <span id="btn-topo-entrar-texto">Entrar</span>
       </button>
       <a class="btn btn-lima btn-topo" href="https://gestao.linkeaqui.com.br/" data-assinar>Assinar agora</a>
     </div>
@@ -1130,7 +1130,7 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
           <button class="faq-pergunta" type="button" aria-expanded="false">Já sou cliente. Como entro no painel?
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
-          <div class="faq-resposta"><p>Clique em <strong>Entrar</strong> no topo da página e acesse com seu email e senha ou com a sua conta Google. Você cai direto no painel da sua loja.</p></div>
+          <div class="faq-resposta"><p>Clique em <strong>Entrar</strong> no topo da página e acesse com seu email e senha ou com a sua conta Google. Você continua nesta página e, quando quiser, toca em <strong>Meu painel</strong> no topo para abrir o painel da sua loja.</p></div>
         </div>
       </div>
     </div>
@@ -1586,21 +1586,32 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
   var rodapeTexto = document.getElementById("login-rodape-texto");
   var btnAlternarModo = document.getElementById("alternar-modo");
   var modoCadastro = false;
+  /* Destino depois de autenticar: "landing" quando a pessoa só
+     entrou pelo botão Entrar; "gestao" quando clicou em Assinar
+     (ou num botão explícito de ir ao painel). */
+  var destinoAposAuth = "landing";
+  var usuarioAtual = null;
+  var btnTopoEntrar = document.getElementById("btn-topo-entrar");
+  var btnTopoEntrarTexto = document.getElementById("btn-topo-entrar-texto");
 
   function aplicarModo() {
     if (modoCadastro) {
       loginTitulo.textContent = "Criar conta da sua loja";
-      loginSub.textContent = "Crie a conta, monte a sua loja no painel e assine por lá mesmo, sem sair do site.";
+      loginSub.textContent = destinoAposAuth === "gestao"
+        ? "Crie a conta, monte a sua loja no painel e assine por lá mesmo, sem sair do site."
+        : "Crie a conta da sua loja. Você continua nesta página e abre o painel quando quiser.";
       loginOu.textContent = "ou crie com email e senha";
-      btnEntrar.querySelector("span").textContent = "Criar conta e montar minha loja";
+      btnEntrar.querySelector("span").textContent = destinoAposAuth === "gestao" ? "Criar conta e montar minha loja" : "Criar conta";
       campoSenha.setAttribute("autocomplete", "new-password");
       campoSenha.placeholder = "Crie uma senha (mínimo 6 caracteres)";
       btnEsqueci.style.display = "none";
       rodapeTexto.textContent = "Já tem conta?";
-      btnAlternarModo.textContent = "Entrar no painel";
+      btnAlternarModo.textContent = destinoAposAuth === "gestao" ? "Entrar e ir para o painel" : "Entrar";
     } else {
-      loginTitulo.textContent = "Entrar no painel";
-      loginSub.textContent = "Acesse com a conta da sua loja para editar o cardápio e acompanhar os pedidos.";
+      loginTitulo.textContent = destinoAposAuth === "gestao" ? "Entrar e ir para o painel" : "Entrar";
+      loginSub.textContent = destinoAposAuth === "gestao"
+        ? "Entre com a conta da sua loja para montar a loja e assinar no painel."
+        : "Entre com a conta da sua loja. Você continua nesta página; o painel abre quando você tocar em Meu painel.";
       loginOu.textContent = "ou entre com email e senha";
       btnEntrar.querySelector("span").textContent = "Entrar";
       campoSenha.setAttribute("autocomplete", "current-password");
@@ -1650,8 +1661,9 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
     }
   }
 
-  function abrirLogin(cadastro) {
+  function abrirLogin(cadastro, destino) {
     modoCadastro = !!cadastro;
+    destinoAposAuth = destino === "gestao" ? "gestao" : "landing";
     aplicarModo();
     ultimoFoco = document.activeElement;
     fundo.hidden = false;
@@ -1675,14 +1687,37 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
   }
 
   document.querySelectorAll("[data-abrir-login]").forEach(function (botao) {
-    botao.addEventListener("click", function () { abrirLogin(false); });
+    botao.addEventListener("click", function () {
+      /* Botão Entrar do topo: só entra e continua na landing;
+         já logado, ele vira "Meu painel" e aí sim vai à gestão.
+         Botões que dizem "Entrar no painel" vão à gestão. */
+      var ehTopo = botao === btnTopoEntrar;
+      if (usuarioAtual && (ehTopo || /painel/i.test(botao.textContent))) {
+        window.location.assign(PAINEL_URL);
+        return;
+      }
+      abrirLogin(false, ehTopo ? "landing" : "gestao");
+    });
   });
-  /* Assinar: cria conta/entrar aqui e cai na gestão, onde monta a
-     loja e paga dentro do site. Sem JS, o href leva pra gestão. */
+  /* Assinar: já logado vai direto pra gestão; sem login, abre
+     criar conta e, depois de criar/entrar, cai na gestão, onde
+     monta a loja e paga dentro do site. Sem JS, o href leva
+     pra gestão. */
   document.querySelectorAll("[data-assinar]").forEach(function (botao) {
     botao.addEventListener("click", function (evento) {
       evento.preventDefault();
-      abrirLogin(true);
+      if (usuarioAtual) { window.location.assign(PAINEL_URL); return; }
+      var sb = obterCliente();
+      if (!sb) { abrirLogin(true, "gestao"); return; }
+      sb.auth.getSession().then(function (resultado) {
+        var sessao = resultado && resultado.data ? resultado.data.session : null;
+        if (sessao) {
+          atualizarEstadoLogado(sessao.user);
+          window.location.assign(PAINEL_URL);
+        } else {
+          abrirLogin(true, "gestao");
+        }
+      }).catch(function () { abrirLogin(true, "gestao"); });
     });
   });
   document.getElementById("login-fechar").addEventListener("click", fecharLogin);
@@ -1707,7 +1742,7 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
       return { tipo: "erro", texto: "Email ou senha incorretos. Confira os dados e tente de novo." };
     }
     if (msg.indexOf("already registered") !== -1 || msg.indexOf("already exists") !== -1) {
-      return { tipo: "info", texto: "Esse email já tem conta. Toque em \u201cEntrar no painel\u201d aqui embaixo e entre com a sua senha." };
+      return { tipo: "info", texto: "Esse email já tem conta. Toque em \u201cEntrar\u201d aqui embaixo e entre com a sua senha." };
     }
     if (msg.indexOf("password") !== -1 && (msg.indexOf("least") !== -1 || msg.indexOf("short") !== -1 || msg.indexOf("weak") !== -1)) {
       return { tipo: "erro", texto: "A senha precisa ter pelo menos 6 caracteres." };
@@ -1795,7 +1830,19 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
     return cliente;
   }
 
+  function atualizarEstadoLogado(usuario) {
+    usuarioAtual = usuario || null;
+    if (btnTopoEntrarTexto) btnTopoEntrarTexto.textContent = usuarioAtual ? "Meu painel" : "Entrar";
+    if (btnTopoEntrar) {
+      btnTopoEntrar.setAttribute("aria-label", usuarioAtual
+        ? "Meu painel — abrir o painel da sua loja" : "Entrar na sua conta");
+      btnTopoEntrar.title = usuarioAtual && usuarioAtual.email
+        ? "Conectado como " + usuarioAtual.email : "";
+    }
+  }
+
   function mostrarSessao(usuario) {
+    atualizarEstadoLogado(usuario);
     if (usuario) {
       sessaoEmail.textContent = usuario.email || "Conta conectada";
       sessaoCaixa.classList.add("visivel");
@@ -1814,6 +1861,10 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
       mostrarSessao(sessao ? sessao.user : null);
     }).catch(function () { /* mantém o formulário visível */ });
   }
+
+  /* Ao abrir a landing, só reflete o estado logado no topo
+     (Entrar vira Meu painel) — nunca redireciona sozinho. */
+  verificarSessao();
 
   form.addEventListener("submit", function (evento) {
     evento.preventDefault();
@@ -1842,7 +1893,7 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
     }
     carregando(btnEntrar, true, modoCadastro ? "Criando conta..." : "Entrando...");
     var acao = modoCadastro
-      ? sb.auth.signUp({ email: email, password: senha, options: { emailRedirectTo: PAINEL_URL } })
+      ? sb.auth.signUp({ email: email, password: senha, options: { emailRedirectTo: destinoAposAuth === "gestao" ? PAINEL_URL : urlDestaPagina() } })
       : sb.auth.signInWithPassword({ email: email, password: senha });
     acao.then(function (resultado) {
       if (resultado.error) {
@@ -1853,11 +1904,22 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
       }
       if (modoCadastro && !(resultado.data && resultado.data.session)) {
         carregando(btnEntrar, false);
-        mostrarAviso("ok", "Conta criada! Enviamos um link de confirmação para " + email + ". Clique nele e você cai direto no painel pra montar a sua loja.");
+        mostrarAviso("ok", destinoAposAuth === "gestao"
+          ? "Conta criada! Enviamos um link de confirmação para " + email + ". Clique nele e você cai direto no painel pra montar a sua loja."
+          : "Conta criada! Enviamos um link de confirmação para " + email + ". Clique nele para confirmar e depois entre por aqui quando quiser.");
         return;
       }
-      mostrarAviso("ok", modoCadastro ? "Conta criada! Levando você para montar a sua loja..." : "Login feito! Levando você para o painel...");
-      window.location.assign(PAINEL_URL);
+      var usuario = resultado.data && resultado.data.user ? resultado.data.user : null;
+      atualizarEstadoLogado(usuario);
+      if (destinoAposAuth === "gestao") {
+        mostrarAviso("ok", modoCadastro ? "Conta criada! Levando você para montar a sua loja..." : "Login feito! Levando você para o painel...");
+        window.location.assign(PAINEL_URL);
+      } else {
+        /* Só entrou: fecha o modal e continua na landing, com
+           "Meu painel" no topo para ir à gestão quando quiser. */
+        carregando(btnEntrar, false);
+        fecharLogin();
+      }
     }).catch(function (erro) {
       carregando(btnEntrar, false);
       var avisoErro = traduzirErro(erro);
@@ -1875,7 +1937,7 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
     carregando(btnGoogle, true, "Abrindo o Google...");
     sb.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: urlDestaPagina() }
+      options: { redirectTo: urlDestaPagina() + "?destino=" + destinoAposAuth }
     }).then(function (resultado) {
       if (resultado && resultado.error) {
         carregando(btnGoogle, false);
@@ -1924,6 +1986,7 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
     if (!sb) { mostrarSessao(null); return; }
     carregando(btnSair, true, "Saindo...");
     sb.auth.signOut().then(function () {
+      destinoAposAuth = "landing";
       carregando(btnSair, false);
       mostrarSessao(null);
       mostrarAviso("ok", "Você saiu desta conta. Para entrar de novo, use o Google ou email e senha.");
@@ -1934,8 +1997,8 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
   });
 
   /* Retorno do login com Google (ou do link de recuperação):
-     se a URL trouxer o retorno da autenticação e houver sessão,
-     segue direto para o painel. */
+     só segue para o painel se o fluxo era Assinar/painel
+     (?destino=gestao); quem só entrou continua na landing. */
   (function tratarRetornoAuth() {
     var hash = window.location.hash || "";
     var busca = window.location.search || "";
@@ -1949,14 +2012,20 @@ button[disabled]{opacity:.65;cursor:wait;transform:none}
       mostrarAviso("info", "O login com Google está sendo liberado e ainda não está ativo. Por enquanto, entre com seu email e senha logo abaixo.");
       return;
     }
+    var querGestao = busca.indexOf("destino=gestao") !== -1;
     sb.auth.getSession().then(function (resultado) {
       var sessao = resultado && resultado.data ? resultado.data.session : null;
-      if (sessao) {
+      if (sessao && querGestao) {
         window.location.assign(PAINEL_URL);
+      } else if (sessao) {
+        atualizarEstadoLogado(sessao.user);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", urlDestaPagina());
+        }
       } else {
-        abrirLogin();
+        abrirLogin(false, querGestao ? "gestao" : "landing");
       }
-    }).catch(function () { abrirLogin(); });
+    }).catch(function () { abrirLogin(false, querGestao ? "gestao" : "landing"); });
   })();
 })();
 </script>
